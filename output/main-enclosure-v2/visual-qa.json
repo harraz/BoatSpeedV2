@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "reviewed_images": [
+    "preview.png",
+    "wiring-space.png",
+    "inside.png",
+    "charging-access.png",
+    "rear-lid.png",
+    "exploded.png"
+  ],
+  "image_sha256": {
+    "preview.png": "678673e38d50272aaa2020a2f5fb0c854b79ff5239ec82c60b3039c08143677d",
+    "wiring-space.png": "34db1a28a9f51ab1222c6319ad708c014400f69d3ef56ffd053c30b5c21baa22",
+    "inside.png": "e7e5e88b46046dfe85cc0d22842281c1dcd69fa644e0c57d7cff8f9177725601",
+    "charging-access.png": "223b5abaccd803022114a90c7e66b79809eb85b2202638f51ccc4fd138a095cb",
+    "rear-lid.png": "8dbe39b27b9497e203ec9fb39794f07daf5750013fb3a5a5e04cf16a012a02f4",
+    "exploded.png": "93497af8ac2462d8a360f1ee67e4ea06c29414c69dc598ca02ebe964424a984a"
+  },
+  "checks": [
+    "labels and dimensions readable",
+    "control layout preserved",
+    "deeper shell and cable-tie eyes visible",
+    "empty wiring bays shown as unfilled cyan outlines",
+    "connector envelopes marked provisional and excluded from print exports",
+    "exploded assembly excludes wiring keep-out volumes"
+  ],
+  "physical_fit_verified": false
+}

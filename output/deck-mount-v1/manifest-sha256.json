@@ -1,0 +1,18 @@
+{
+  "BoatSpeed_Deck_Mount_v1.FCStd": "9c2da0550af87882559a4a0325b65764d4d49e9b3ed6c072127cd84eba29a6da",
+  "DeckBracket.step": "c001ec759b23ae5458bf23ff8b3ac4cd223130c0a6c3c9adb2c06c14b19452fa",
+  "DeckBracket.stl": "79e35c567b0d520005e2ee0ac667b4520a03b38253ad29e171df9325abc8ad08",
+  "README.txt": "8d32832dd37f7efad6fe89ecf974baa316b89911b5d60db303be1221f526a66a",
+  "build_deck_mount.FCMacro": "3ed2fd51dd50c44e51e03b558a3b800dda804515bb7befc35fe0bb5748047955",
+  "parameters.json": "8eea8c7ef2309d96c9a97693f265bde91ca79039a34b8940a487bad3e5bfd136",
+  "components.json": "be8a06d833d7557d8f8809d08d4c1cb10faac9ef841469ff999af8785bbbd8ef",
+  "validation.json": "3131f3c6d3dacbdec0aee2386dd962f77cb5b2c3519f8f8cb47d36fccc3285cc",
+  "gui-validation.json": "ad252d53bbd0101530c1549c0a4d8325e6fcc5270d2d16260ae723192be7ff8f",
+  "preview.png": "82d65b5abce75d3da534a30c887e0fbf94e11417df71dd68c4831e82e371bf3d",
+  "bracket-only.png": "75909ee8fe85f17d302ab4f2ab78c3b750625aecc7abb9595df10cb58a7b09f0",
+  "rear.png": "58ed832f86765451aad2befb6a6690f8c37b1b1f9f4ffce30ded66737b0c7259",
+  "side.png": "ef9a423e6b6829101706a4cad04e4e69ef653da37bb994987753af23708c2c90",
+  "deck-footprint.svg": "78f1dd77a5200cbe6e6f76ebf322510e59ca08e75217cdd6035a2062ad6e97be",
+  "make_previews.py": "58d19bbe194cd075a2e88d78e9a267b1ebcc6ac0bb9b718e704aeed50a03d7e2",
+  "preview-meshes.json": "e9e60f8b1ecad47d1575ab8de779c833d9adacf41efada31b151897870a58b7e"
+}

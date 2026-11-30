@@ -1,0 +1,435 @@
+{
+  "parts": {
+    "MainShell": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 81036.16350924701,
+      "bounds_mm": [
+        120.39999999999999,
+        110.0,
+        40.4
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": 1.3877787807814457e-17
+    },
+    "RearLid": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 55841.60659046375,
+      "bounds_mm": [
+        120.0,
+        110.0,
+        27.129150925008936
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": 7.105427357601002e-15
+    },
+    "BatteryTray": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 7582.836234927945,
+      "bounds_mm": [
+        110.0,
+        39.5,
+        6.6000000000000085
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": -7.105427357601002e-15
+    },
+    "DisplayClamp0": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1369.9274327853439,
+      "bounds_mm": [
+        12.0,
+        58.0,
+        2.0000000000000018
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": 0.0
+    },
+    "DisplayClamp1": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1369.927432785344,
+      "bounds_mm": [
+        12.0,
+        58.0,
+        2.0000000000000018
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": 0.0
+    },
+    "ChargeCover": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 3175.836523370131,
+      "bounds_mm": [
+        3.000000000000014,
+        40.0,
+        27.0
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": 0.0
+    },
+    "MountSpacer0": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.78953408065135,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        1.5
+      ],
+      "stl_closed": true,
+      "stl_min_z_mm": 0.0
+    },
+    "MountSpacer1": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.78953408065132,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        1.5
+      ]
+    },
+    "MountSpacer2": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.78953408065132,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        1.5
+      ]
+    },
+    "MountSpacer3": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.7895340806513,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        1.5
+      ]
+    }
+  },
+  "component_collisions": [],
+  "printed_collisions": [],
+  "component_pair_collisions": [],
+  "known_dimensions_mm": {
+    "display": [
+      94.84,
+      59.19,
+      6.3
+    ],
+    "battery": [
+      97,
+      33.5,
+      10.3
+    ],
+    "booster_user_measurement": [
+      20,
+      26,
+      10.7
+    ],
+    "switch_rear_depth_user_measurement": 8,
+    "button_hole_nominal": 12
+  },
+  "unverified": [
+    "switch head diameter/protrusion",
+    "USB socket position",
+    "D1 pin/header stack",
+    "FW10 size",
+    "boat fit",
+    "power latch circuit"
+  ],
+  "rear_gasket_connected": true,
+  "rear_gasket_installed_thickness": 0.6,
+  "rear_gasket_nominal_thickness": 0.8,
+  "mount_centres_mm": [
+    [
+      18,
+      20
+    ],
+    [
+      102,
+      20
+    ],
+    [
+      18,
+      84
+    ],
+    [
+      102,
+      84
+    ]
+  ],
+  "parameters": {
+    "Width": 120.0,
+    "Height": 110.0,
+    "ShellDepth": 40.0,
+    "Wall": 3.2,
+    "FrontThickness": 3.0,
+    "Radius": 8.0,
+    "LidInnerZ": 40.4,
+    "LidOuterZ": 44.0,
+    "RearStackShift": -8.0,
+    "RearSealGroove": 0.2,
+    "RearSealNominal": 0.8,
+    "WindowWidth": 106.0,
+    "WindowHeight": 71.0,
+    "WindowX": 7.0,
+    "WindowY": 31.0,
+    "WindowThickness": 1.5,
+    "WindowSeatDepth": 1.8,
+    "WindowClearance": 0.2,
+    "ApertureWidth": 98.0,
+    "ApertureHeight": 63.0,
+    "BoardWidth": 94.84,
+    "BoardHeight": 59.19,
+    "BoardThickness": 1.6,
+    "DisplayTotalThickness": 6.3,
+    "BoardX": 12.58,
+    "BoardY": 37.0,
+    "DisplayFrontZ": 2.6,
+    "ButtonHoleDiameter": 12.4,
+    "ButtonY": 17.0,
+    "ButtonHeadDiameterAllowance": 17.5,
+    "ButtonRearDepthMeasured": 8.0,
+    "ButtonWireDepthAllowance": 10.0,
+    "SideButtonWireAllowance": 5.5,
+    "ButtonNutDiameterAllowance": 17.0,
+    "ButtonNutThicknessAllowance": 3.0,
+    "SlidingClearancePerSide": 0.3,
+    "BatterySideClearanceMin": 1.0,
+    "BatteryLength": 97.0,
+    "BatteryWidth": 33.5,
+    "BatteryThickness": 10.3,
+    "BatteryX": 11.5,
+    "BatteryY": 52.5,
+    "BatteryFrontZ": 17.7,
+    "BatteryPadding": 0.6,
+    "BatteryTrayFrontZ": 28.6,
+    "BatteryTrayThickness": 1.6,
+    "D1LengthAllowance": 34.2,
+    "D1WidthAllowance": 25.6,
+    "D1HeightAllowance": 12.0,
+    "BoostLengthMeasured": 26.0,
+    "BoostWidthMeasured": 20.0,
+    "BoostHeightMeasured": 10.7,
+    "FW10LengthAllowance": 20.0,
+    "FW10WidthAllowance": 20.0,
+    "FW10HeightAllowance": 8.3,
+    "FW10ShelfAngle": -105.0,
+    "ChargeOpeningWidth": 26.0,
+    "ChargeOpeningHeight": 15.0,
+    "MountPitchX": 84.0,
+    "MountPitchY": 64.0,
+    "MountCentreY": 52.0,
+    "MountSpacerThickness": 1.5,
+    "InsertBoreDiameter": 5.6,
+    "InsertBoreDepth": 8.0,
+    "MountBossRadius": 6.0,
+    "MountBossFrontZ": 30.0,
+    "TiltFromVertical": 15.0
+  },
+  "battery_to_blind_mount_boss_depth_clearance_mm": 2.0,
+  "button_layout": [
+    {
+      "name": "PORT",
+      "outer_panel_centre_case_mm": [
+        0.0,
+        93.2,
+        30.0
+      ],
+      "inward_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "panel_thickness_mm": 3.2,
+      "rear_depth_mm": 8,
+      "wire_bend_allowance_mm": 5.5
+    },
+    {
+      "name": "STBD",
+      "outer_panel_centre_case_mm": [
+        120.0,
+        93.2,
+        30.0
+      ],
+      "inward_axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "panel_thickness_mm": 3.2,
+      "rear_depth_mm": 8,
+      "wire_bend_allowance_mm": 5.5
+    },
+    {
+      "name": "REF",
+      "outer_panel_centre_case_mm": [
+        35.0,
+        110.0,
+        24.0
+      ],
+      "inward_axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "panel_thickness_mm": 3.2,
+      "rear_depth_mm": 8,
+      "wire_bend_allowance_mm": 8.0
+    },
+    {
+      "name": "POWER",
+      "outer_panel_centre_case_mm": [
+        60.0,
+        21.0,
+        0.0
+      ],
+      "inward_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "panel_thickness_mm": 3.0,
+      "rear_depth_mm": 8,
+      "wire_bend_allowance_mm": 10.0
+    }
+  ],
+  "side_button_to_battery_min_distance_mm": [
+    1.5029,
+    1.5029
+  ],
+  "bracket_collisions": [],
+  "line_clearance": [
+    {
+      "x": -33,
+      "z": 14,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -33,
+      "z": 19,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -33,
+      "z": 24,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -28,
+      "z": 14,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -28,
+      "z": 19,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -28,
+      "z": 24,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -23,
+      "z": 14,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -23,
+      "z": 19,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -23,
+      "z": 24,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 23,
+      "z": 14,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 23,
+      "z": 19,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 23,
+      "z": 24,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 28,
+      "z": 14,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 28,
+      "z": 19,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 28,
+      "z": 24,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 33,
+      "z": 14,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 33,
+      "z": 19,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 33,
+      "z": 24,
+      "collision_mm3": 0.0
+    }
+  ],
+  "gps_normal_world": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "loaded_lid_insertion": [
+    {
+      "rearward_offset_mm": 16,
+      "collision_mm3": 0.0
+    },
+    {
+      "rearward_offset_mm": 12,
+      "collision_mm3": 0.0
+    },
+    {
+      "rearward_offset_mm": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "rearward_offset_mm": 4,
+      "collision_mm3": 0.0
+    },
+    {
+      "rearward_offset_mm": 2,
+      "collision_mm3": 0.0
+    },
+    {
+      "rearward_offset_mm": 0,
+      "collision_mm3": 0.0
+    }
+  ],
+  "passed": true,
+  "print_meshes_validated": true
+}

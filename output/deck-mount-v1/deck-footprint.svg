@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170mm" height="120mm" viewBox="0 0 170 120">
+<style>text {font:3px sans-serif;fill:#172f3e} .outline {fill:none;stroke:#263f4d;stroke-width:.35}</style>
+<text x="8" y="7">BoatSpeed deck bracket - provisional base - print at 100%</text>
+<text x="8" y="13">Mast / bow</text>
+<g transform="translate(20,18)">
+<rect class="outline" x="0" y="0" width="130" height="82" rx="8"/>
+<path d="M65 0V82" stroke="#a5b3bc" stroke-width=".2" stroke-dasharray="2,2"/>
+<rect x="5" y="56" width="120" height="4.83" fill="#647d8b" opacity=".6"/>
+<path d="M37 -3V85 M93 -3V85" stroke="#2480ac" stroke-width="1" stroke-dasharray="3,2"/>
+<text x="43" y="76">130 x 82 mm</text>
+</g>
+<text x="8" y="107">Aft / cleats / sailor - lines shown at 56 mm centre spacing</text>
+<path d="M105 113h50 M105 111v4 M155 111v4" stroke="#111" fill="none" stroke-width=".3"/>
+<text x="119" y="110">50 mm check</text>
+</svg>

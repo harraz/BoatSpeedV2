@@ -1,0 +1,267 @@
+"""BoatSpeed main-device deck bracket, fit prototype v1.
+
+Run in FreeCAD's Macro menu. Output defaults to the macro's own directory.
+Edit PARAMETERS here and rerun to regenerate. Profiles are native sketches;
+the saved model needs no macro or extra workbench to reopen.
+Only DeckBracket is exported to STL. Coloured reference objects are NOT parts.
+"""
+import os, json, math
+from pathlib import Path
+import FreeCAD as App
+import Part
+import Sketcher
+import MeshPart
+
+OUT = Path(os.environ.get('BOATSPEED_MOUNT_OUTPUT', str(Path(__file__).resolve().parent)))
+OUT.mkdir(parents=True, exist_ok=True)
+PARAMETERS = {
+    'TiltFromVertical': 15.0,
+    'BaseWidth': 130.0, 'BaseDepth': 82.0, 'BaseThickness': 5.0,
+    'BaseCornerRadius': 8.0,
+    'UprightWidth': 120.0, 'UprightLength': 135.0,
+    'UprightThickness': 5.0, 'UprightBottomZ': 4.0,
+    'UprightBottomY': 56.0,
+    'PassageWidth': 36.0, 'PassageLength': 29.0,
+    'PassageCornerRadius': 6.0, 'PassageCentreX': 28.0,
+    'PassageBottomOffset': 3.0,
+    'CentreRibThickness': 6.0, 'SideRibThickness': 5.0,
+    'RibFrontY': 8.0, 'RibTopOffset': 8.0,
+    'MountSlotWidth': 4.5, 'MountSlotLength': 10.0,
+    'MountPitchX': 84.0, 'MountPitchUpright': 64.0,
+    'MountUpperOffset': 16.0,
+    'EnclosureReferenceWidth': 120.0,
+    'EnclosureReferenceHeight': 100.0,
+    'EnclosureReferenceDepth': 40.0,
+}
+p = PARAMETERS
+NAME = 'BoatSpeed_Deck_Mount_v1'
+if NAME in App.listDocuments():
+    raise RuntimeError('Close the existing BoatSpeed_Deck_Mount_v1 document before running the macro.')
+doc = App.newDocument(NAME)
+doc.Label = 'BoatSpeed V2 | main display deck bracket | FIT PROTOTYPE'
+doc.Comment = 'One printed bracket; 15 degree fixed tilt; two control-line windows. Boat and enclosure fit unmeasured.'
+V = App.Vector
+construction = doc.addObject('App::DocumentObjectGroup', 'Construction')
+construction.Label = '02 Sketches and construction (hidden)'
+references = doc.addObject('App::DocumentObjectGroup', 'References')
+references.Label = '03 Size and line references - DO NOT PRINT'
+notes = doc.addObject('App::FeaturePython', 'DesignNotes')
+notes.Label = '00 Read me - dimensions are provisional'
+notes.addProperty('App::PropertyStringList', 'Notes')
+notes.Notes = [
+    'Print only DeckBracket.stl, one connected part. Base underside is Z=0.',
+    'Fixed 15 degrees from vertical, top toward mast (negative Y).',
+    'Positive Y points aft toward sailor; X is across boat; Z is above deck.',
+    'Two 36 x 29 mm rounded openings measured in the tilted upright plane.',
+    'Enclosure outline 120 x 100 x 40 mm is an allowance, NOT a finished case.',
+    'M4-sized slots 4.5 x 10 mm; centres 84 x 64 mm; case interface unverified.',
+    'Base underside is flat for evaluating an adhesive/interlocking deck attachment.',
+    'No holes are provided for drilling the hull. Retention method not finalized.',
+    'Measure deck, cleat release paths and vang clearance before printing full size.',
+    'Battery listing: 97 x 33.5 x 10.3 mm, excluding wire and plug clearance.',
+    'Buttons: 12 mm panel holes; head, nut and rear depth not yet verified.',
+    'Display: earlier user image 95 x 59 mm PCB; new Amazon ASIN not verified.',
+    'Booster and FW10 physical dimensions are unverified; no fitted internals yet.',
+    'Geometry validated; strength, fatigue, UV exposure and boat fit are untested.',
+    'Macro PARAMETERS regenerate geometry; this property list is a record only.',
+]
+notes.addProperty('App::PropertyString', 'ParametersJSON')
+notes.ParametersJSON = json.dumps(p, sort_keys=True)
+
+def sketch(name, label, placement=None):
+    s = doc.addObject('Sketcher::SketchObject', name)
+    s.Label = label
+    if placement is not None: s.Placement = placement
+    construction.addObject(s)
+    return s
+
+def edge(s, geometry):
+    i = s.addGeometry(geometry, False)
+    s.addConstraint(Sketcher.Constraint('Block', i))
+
+def line(s, a, b):
+    edge(s, Part.LineSegment(V(a[0], a[1], 0), V(b[0], b[1], 0)))
+
+def rounded_rectangle(s, x, y, w, h, r):
+    # Counterclockwise, with tangent circular corners, all in sketch XY.
+    line(s, (x+r,y), (x+w-r,y))
+    edge(s, Part.ArcOfCircle(Part.Circle(V(x+w-r,y+r,0),V(0,0,1),r),-math.pi/2,0))
+    line(s, (x+w,y+r), (x+w,y+h-r))
+    edge(s, Part.ArcOfCircle(Part.Circle(V(x+w-r,y+h-r,0),V(0,0,1),r),0,math.pi/2))
+    line(s, (x+w-r,y+h), (x+r,y+h))
+    edge(s, Part.ArcOfCircle(Part.Circle(V(x+r,y+h-r,0),V(0,0,1),r),math.pi/2,math.pi))
+    line(s, (x,y+h-r), (x,y+r))
+    edge(s, Part.ArcOfCircle(Part.Circle(V(x+r,y+r,0),V(0,0,1),r),math.pi,3*math.pi/2))
+
+def slot(s, cx, cy, width, height):
+    # Vertical obround slot, two straight sides and two semicircles.
+    r=width/2
+    dy=(height-width)/2
+    line(s, (cx+r,cy-dy), (cx+r,cy+dy))
+    edge(s, Part.ArcOfCircle(Part.Circle(V(cx,cy+dy,0),V(0,0,1),r),0,math.pi))
+    line(s, (cx-r,cy+dy), (cx-r,cy-dy))
+    edge(s, Part.ArcOfCircle(Part.Circle(V(cx,cy-dy,0),V(0,0,1),r),math.pi,2*math.pi))
+
+def extrude(name, profile, direction):
+    doc.recompute()
+    o=doc.addObject('Part::Extrusion', name)
+    o.Base=profile
+    o.Dir=direction
+    o.Solid=True
+    construction.addObject(o)
+    doc.recompute()
+    return o
+
+tilt = math.radians(p['TiltFromVertical'])
+sn,cs=math.sin(tilt),math.cos(tilt)
+normal=V(0,cs,sn)
+# Sketch local +Y points down the upright; local +Z points aft/up.
+origin=V(0,p['UprightBottomY'],p['UprightBottomZ'])
+rotation=App.Rotation(V(1,0,0),p['TiltFromVertical']-90)
+plane=App.Placement(origin,rotation)
+
+base=sketch('BaseSketch','Base outline | 130 x 82 mm, R8')
+rounded_rectangle(base,-p['BaseWidth']/2,0,p['BaseWidth'],p['BaseDepth'],p['BaseCornerRadius'])
+base_pad=extrude('BasePad',base,V(0,0,p['BaseThickness']))
+
+upright=sketch('UprightSketch','Tilted upright outline | fixed 15 degrees',plane)
+rounded_rectangle(upright,-p['UprightWidth']/2,-p['UprightLength'],p['UprightWidth'],p['UprightLength'],5)
+upright_pad=extrude('UprightPad',upright,normal*p['UprightThickness'])
+
+# YZ sketches for the central and two outer gussets. All overlap the base
+# and upright by a small amount; this produces a single printable solid.
+mat=App.Matrix()
+mat.A11=0;mat.A12=0;mat.A13=1
+mat.A21=1;mat.A22=0;mat.A23=0
+mat.A31=0;mat.A32=1;mat.A33=0
+rib_rotation=App.Rotation(mat)
+ribs=[]
+rib_length=p['UprightLength']-p['RibTopOffset']
+rib_top=(p['UprightBottomY']-sn*rib_length+0.8,p['UprightBottomZ']+cs*rib_length)
+for name,cx,thickness in [('CentreRib',0,p['CentreRibThickness']),
+                          ('PortRib',-p['UprightWidth']/2+7,p['SideRibThickness']),
+                          ('StarboardRib',p['UprightWidth']/2-7,p['SideRibThickness'])]:
+    s=sketch(name+'Sketch',name+' triangular reinforcement',App.Placement(V(cx-thickness/2,0,0),rib_rotation))
+    pts=[(p['RibFrontY'],p['BaseThickness']-1),rib_top,
+         (p['UprightBottomY']+0.8,p['BaseThickness']-1)]
+    for a,b in zip(pts,pts[1:]+pts[:1]): line(s,a,b)
+    ribs.append(extrude(name+'Pad',s,V(thickness,0,0)))
+
+blank=doc.addObject('Part::MultiFuse','ReinforcedBlank')
+blank.Shapes=[base_pad,upright_pad]+ribs
+blank.Refine=True
+construction.addObject(blank)
+doc.recompute()
+
+cut_plane=App.Placement(origin-normal*3,rotation)
+windows=sketch('PassageSketch','Two rounded line passages | provisional 36 x 29 mm',cut_plane)
+for cx in [-p['PassageCentreX'],p['PassageCentreX']]:
+    rounded_rectangle(windows,cx-p['PassageWidth']/2,-p['PassageBottomOffset']-p['PassageLength'],
+                      p['PassageWidth'],p['PassageLength'],p['PassageCornerRadius'])
+window_tool=extrude('PassageCutters',windows,normal*(p['UprightThickness']+6))
+
+slots=sketch('MountSlotsSketch','Four M4 clearance slots | provisional 84 x 64 mm centres',cut_plane)
+for cx in [-p['MountPitchX']/2,p['MountPitchX']/2]:
+    for cy in [-p['UprightLength']+p['MountUpperOffset'],
+               -p['UprightLength']+p['MountUpperOffset']+p['MountPitchUpright']]:
+        slot(slots,cx,cy,p['MountSlotWidth'],p['MountSlotLength'])
+slot_tool=extrude('MountSlotCutters',slots,normal*(p['UprightThickness']+6))
+tools=doc.addObject('Part::MultiFuse','CuttingTools')
+tools.Shapes=[window_tool,slot_tool]
+construction.addObject(tools)
+doc.recompute()
+bracket=doc.addObject('Part::Cut','DeckBracket')
+bracket.Label='01 PRINT THIS | deck bracket | one part'
+bracket.Base=blank
+bracket.Tool=tools
+bracket.Refine=True
+doc.recompute()
+
+def reference(name,label,shape,colour,visible=True):
+    o=doc.addObject('PartDesign::Feature',name)
+    o.Label=label
+    o.Shape=shape
+    references.addObject(o)
+    colours[name]=colour
+    if visible:shown.append(o)
+    return o
+
+def local_shape(shape, z=0):
+    shape.Placement=App.Placement(origin+normal*z,rotation)
+    return shape
+
+colours={'DeckBracket':(.40,.48,.53)}
+shown=[bracket]
+ew,eh,ed=(p[k] for k in ['EnclosureReferenceWidth','EnclosureReferenceHeight','EnclosureReferenceDepth'])
+case_bottom=-p['UprightLength']+eh
+# Simple outline only: no seal, electronics mounts, lid or printable case.
+refshape=Part.makeBox(ew,eh,ed,V(-ew/2,-p['UprightLength'],0))
+case=reference('EnclosureAllowance','REFERENCE ONLY | provisional enclosure allowance 120 x 100 x 40',
+              local_shape(refshape,p['UprightThickness']+1.5),(.12,.32,.44))
+screen=reference('DisplayBoardFootprint','REFERENCE ONLY | earlier 95 x 59 display-board footprint, NOT screen aperture',
+    local_shape(Part.makeBox(95,59,0.6,V(-47.5,-p['UprightLength']+6,0)),p['UprightThickness']+1.5+ed),(.07,.14,.18))
+for i,x in enumerate([-30,0,30]):
+    shape=Part.makeCylinder(6,2,V(x,case_bottom-17,0))
+    reference('ButtonHoleReference'+str(i),'REFERENCE ONLY | 12 mm button panel-hole location',
+              local_shape(shape,p['UprightThickness']+1.5+ed),(.88,.37,.18))
+for i,cx in enumerate([-p['PassageCentreX'],p['PassageCentreX']]):
+    shape=Part.makeCylinder(4,94,V(cx,-6,19),V(0,1,0))
+    reference('LineReference'+str(i),'REFERENCE ONLY | illustrative 8 mm line envelope',shape,
+              (.18,.53,.82) if i==0 else (.83,.26,.26))
+
+doc.recompute()
+shape=bracket.Shape
+assert shape.isValid() and len(shape.Solids)==1 and shape.Volume>0,'Invalid or disconnected bracket'
+line_checks=[]
+for cx in [-p['PassageCentreX'],p['PassageCentreX']]:
+    for dx in [-5,0,5]:
+        for z in [14,19,24]:
+            probe=Part.makeCylinder(4,94,V(cx+dx,-6,z),V(0,1,0))
+            overlap=shape.common(probe).Volume
+            line_checks.append({'x':cx+dx,'z':z,'diameter':8,'collision_mm3':round(overlap,8)})
+assert all(c['collision_mm3']<1e-6 for c in line_checks),'Line reference clashes with bracket'
+assert shape.common(case.Shape).Volume<1e-6,'Enclosure allowance clashes with bracket'
+b=shape.BoundBox
+validation={
+    'geometry_valid':shape.isValid(),'solid_count':len(shape.Solids),'volume_mm3':shape.Volume,
+    'bounds_mm':[b.XLength,b.YLength,b.ZLength], 'base_bottom_z_mm':b.ZMin,
+    'tilt_from_vertical_degrees':p['TiltFromVertical'],
+    'measured_tilt_degrees':math.degrees(math.acos(normal.dot(V(0,1,0)))),
+    'line_probe_tests':line_checks,'enclosure_collision_mm3':shape.common(case.Shape).Volume,
+    'boat_fit_verified':False,'load_tested':False,'enclosure_is_reference_only':True,
+    'parameters':p,
+}
+
+mesh=MeshPart.meshFromShape(Shape=shape,LinearDeflection=0.12,AngularDeflection=0.20,Relative=False)
+validation['mesh_closed']=mesh.isSolid()
+assert mesh.isSolid(),'STL is not closed'
+mesh.write(str(OUT/'DeckBracket.stl'))
+Part.export([bracket],str(OUT/'DeckBracket.step'))
+
+preview=[]
+for o in shown:
+    verts,faces=o.Shape.tessellate(.25)
+    preview.append({'name':o.Name,'vertices':[[v.x,v.y,v.z] for v in verts],
+                    'faces':[list(f) for f in faces],'colour':colours[o.Name]})
+(OUT/'preview-meshes.json').write_text(json.dumps(preview))
+(OUT/'parameters.json').write_text(json.dumps(p,indent=2))
+
+if App.GuiUp:
+    import FreeCADGui as Gui
+    for o in doc.Objects:
+        if o.ViewObject:o.ViewObject.Visibility=False
+    for o in shown:
+        o.ViewObject.Visibility=True
+        o.ViewObject.ShapeColor=colours[o.Name]
+        o.ViewObject.LineColor=(.12,.17,.20)
+        o.ViewObject.DisplayMode='Flat Lines'
+    construction.ViewObject.Visibility=False
+    references.ViewObject.Visibility=True
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+    validation['native_gui_saved']=True
+else:
+    validation['native_gui_saved']=False
+doc.recompute()
+doc.saveAs(str(OUT/(NAME+'.FCStd')))
+(OUT/'validation.json').write_text(json.dumps(validation,indent=2))

@@ -1,0 +1,69 @@
+{
+  "opened_in_gui": true,
+  "freecad_version": [
+    "1",
+    "1",
+    "4"
+  ],
+  "object_count": 230,
+  "parts": {
+    "MainShell": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 81036.16350924701
+    },
+    "RearLid": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 55841.606590463736
+    },
+    "BatteryTray": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 7582.836234927945
+    },
+    "DisplayClamp0": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1369.9274327853439
+    },
+    "DisplayClamp1": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1369.927432785344
+    },
+    "ChargeCover": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 3175.836523370131
+    },
+    "MountSpacer0": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.78953408065135
+    },
+    "MountSpacer1": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.78953408065132
+    },
+    "MountSpacer2": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.78953408065132
+    },
+    "MountSpacer3": {
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 145.7895340806513
+    }
+  },
+  "native_view_providers": true,
+  "construction_hidden": true,
+  "main_shell_visible": true,
+  "clear_window_transparency": 85,
+  "embedded_file_read_error": false,
+  "invalid_objects": [],
+  "case_placement": "Placement [Pos=(-60,95.7206,50.8778), Yaw-Pitch-Roll=(0,0,105)]",
+  "passed": true
+}

@@ -1,0 +1,158 @@
+{
+  "geometry_valid": true,
+  "solid_count": 1,
+  "volume_mm3": 168316.45871709165,
+  "bounds_mm": [
+    130.0,
+    82.0,
+    135.69408177453684
+  ],
+  "base_bottom_z_mm": 0.0,
+  "tilt_from_vertical_degrees": 15.0,
+  "measured_tilt_degrees": 14.999999999999996,
+  "line_probe_tests": [
+    {
+      "x": -33.0,
+      "z": 14,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -33.0,
+      "z": 19,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -33.0,
+      "z": 24,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -28.0,
+      "z": 14,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -28.0,
+      "z": 19,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -28.0,
+      "z": 24,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -23.0,
+      "z": 14,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -23.0,
+      "z": 19,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": -23.0,
+      "z": 24,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 23.0,
+      "z": 14,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 23.0,
+      "z": 19,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 23.0,
+      "z": 24,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 28.0,
+      "z": 14,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 28.0,
+      "z": 19,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 28.0,
+      "z": 24,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 33.0,
+      "z": 14,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 33.0,
+      "z": 19,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    },
+    {
+      "x": 33.0,
+      "z": 24,
+      "diameter": 8,
+      "collision_mm3": 0.0
+    }
+  ],
+  "enclosure_collision_mm3": 0.0,
+  "boat_fit_verified": false,
+  "load_tested": false,
+  "enclosure_is_reference_only": true,
+  "parameters": {
+    "TiltFromVertical": 15.0,
+    "BaseWidth": 130.0,
+    "BaseDepth": 82.0,
+    "BaseThickness": 5.0,
+    "BaseCornerRadius": 8.0,
+    "UprightWidth": 120.0,
+    "UprightLength": 135.0,
+    "UprightThickness": 5.0,
+    "UprightBottomZ": 4.0,
+    "UprightBottomY": 56.0,
+    "PassageWidth": 36.0,
+    "PassageLength": 29.0,
+    "PassageCornerRadius": 6.0,
+    "PassageCentreX": 28.0,
+    "PassageBottomOffset": 3.0,
+    "CentreRibThickness": 6.0,
+    "SideRibThickness": 5.0,
+    "RibFrontY": 8.0,
+    "RibTopOffset": 8.0,
+    "MountSlotWidth": 4.5,
+    "MountSlotLength": 10.0,
+    "MountPitchX": 84.0,
+    "MountPitchUpright": 64.0,
+    "MountUpperOffset": 16.0,
+    "EnclosureReferenceWidth": 120.0,
+    "EnclosureReferenceHeight": 100.0,
+    "EnclosureReferenceDepth": 40.0
+  },
+  "mesh_closed": true,
+  "native_gui_saved": true
+}

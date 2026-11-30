@@ -1,0 +1,63 @@
+{
+  "checked_date": "2026-11-29",
+  "components": [
+    {
+      "component": "Display",
+      "asin": "B0HDBJ17TL",
+      "url": "https://www.amazon.com/dp/B0HDBJ17TL",
+      "status": "Amazon page unavailable. Earlier user supplied image shows ST7796S 3.5 inch board 95 x 59 mm; match to this ASIN unverified.",
+      "provisional_board_footprint_mm": [
+        95,
+        59
+      ],
+      "board_thickness_mm": null,
+      "mounting_holes": null
+    },
+    {
+      "component": "Buttons",
+      "asin": "B09YTWYFZ7",
+      "url": "https://www.amazon.com/dp/B09YTWYFZ7",
+      "status": "Amazon seller listing identifies STARELO PBS-33B momentary, prewired, 12 mm panel hole.",
+      "panel_hole_diameter_mm": 12,
+      "head_diameter_mm": null,
+      "rear_depth_mm": null,
+      "note": "Orange discs in CAD mark panel-hole locations; they do NOT model the complete button head/body."
+    },
+    {
+      "component": "Battery",
+      "asin": "B08215B4KK",
+      "url": "https://www.amazon.com/dp/B08215B4KK",
+      "status": "Amazon EEMB seller listing: LP103395, 3.7 V, typical 3700 mAh.",
+      "listing_pack_dimensions_mm": [
+        97,
+        33.5,
+        10.3
+      ],
+      "listing_mass_g": 74,
+      "note": "Listing also contains an older 96 mm length. Use 97 mm for preliminary allowance. Wires, connector, tolerances and expansion clearance are additional; actual fit unverified."
+    },
+    {
+      "component": "Charger / boost board",
+      "asin": "B0GRV7F1LJ",
+      "url": "https://www.amazon.com/dp/B0GRV7F1LJ",
+      "status": "Amazon seller listing: Cermant USB-C lithium charger/5 V boost module, fully soldered version.",
+      "dimensions_mm": null,
+      "mounting_holes": null,
+      "note": "Do not substitute package dimensions for board dimensions."
+    },
+    {
+      "component": "Compass / GPS",
+      "asin": "B0GWH7XPKC",
+      "url": "https://www.amazon.com/dp/B0GWH7XPKC",
+      "status": "Amazon page unavailable. Existing project uses user-tested FW10 with IST8310 at address 0x0E.",
+      "dimensions_mm": null,
+      "note": "Physical dimensions and exact listing variant unverified. No firmware change is implied."
+    },
+    {
+      "component": "Controller",
+      "name": "D1 mini ESP8266 from existing BoatSpeed V2 project",
+      "dimensions_mm": null,
+      "note": "Not the ESP32-C3 vest remote. Main-enclosure internal layout has not been designed."
+    }
+  ]
+}

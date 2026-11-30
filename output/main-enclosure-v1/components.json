@@ -1,0 +1,97 @@
+{
+  "checked_date": "2026-11-29",
+  "components": [
+    {
+      "component": "Display",
+      "asin": "B0HDBJ17TL",
+      "url": "https://www.amazon.com/dp/B0HDBJ17TL",
+      "status": "Amazon seller specifications retrieved via /gp/product/ URL on 2026-11-29.",
+      "provisional_board_footprint_mm": [
+        95,
+        59
+      ],
+      "board_thickness_mm": null,
+      "mounting_holes": null,
+      "module_dimensions_mm": [
+        94.84,
+        59.19,
+        6.3
+      ],
+      "active_area_mm": [
+        73.44,
+        48.96
+      ],
+      "note": "PCB thickness, exact layer stack and active-area offset are unverified."
+    },
+    {
+      "component": "Buttons",
+      "asin": "B09YTWYFZ7",
+      "url": "https://www.amazon.com/dp/B09YTWYFZ7",
+      "status": "Amazon seller listing identifies STARELO PBS-33B momentary, prewired, 12 mm panel hole.",
+      "panel_hole_diameter_mm": 12,
+      "head_diameter_mm": null,
+      "rear_depth_mm": 8,
+      "note": "Four complete body envelopes use measured rear depth. Head/nut dimensions remain allowances. Coloured caps identify controls in previews; supplied switches can have another colour.",
+      "quantity": 4,
+      "measurement_source": "User: all four switches 8 mm deep, 2026-11-29",
+      "layout": "PORT right wall, STBD left wall, REF top wall, POWER below display (facing front)",
+      "panel_hole_mm": 12.4,
+      "nut_allowance_mm": [
+        17,
+        3
+      ],
+      "head_dimensions_verified": false
+    },
+    {
+      "component": "Battery",
+      "asin": "B08215B4KK",
+      "url": "https://www.amazon.com/dp/B08215B4KK",
+      "status": "Amazon EEMB seller listing: LP103395, 3.7 V, typical 3700 mAh.",
+      "listing_pack_dimensions_mm": [
+        97,
+        33.5,
+        10.3
+      ],
+      "listing_mass_g": 74,
+      "note": "Listing also contains an older 96 mm length. Use 97 mm for preliminary allowance. Wires, connector, tolerances and expansion clearance are additional; actual fit unverified."
+    },
+    {
+      "component": "Charger / boost board",
+      "asin": "B0GRV7F1LJ",
+      "url": "https://www.amazon.com/dp/B0GRV7F1LJ",
+      "status": "User measured board incl. sockets: 20 x 26 x 10.7 mm.",
+      "dimensions_mm": [
+        20,
+        26,
+        10.7
+      ],
+      "mounting_holes": null,
+      "note": "Which edge carries socket and its exact centre remain to verify; model assumes 26 along X.",
+      "measurement_source": "User message, 2026-11-29"
+    },
+    {
+      "component": "Compass / GPS",
+      "asin": "B0GWH7XPKC",
+      "url": "https://www.amazon.com/dp/B0GWH7XPKC",
+      "status": "Amazon page unavailable. Existing project uses user-tested FW10 with IST8310 at address 0x0E.",
+      "dimensions_mm": null,
+      "note": "Module size unverified. Horizontal cradle on 15 degree bracket, patch up when boat level. Confirm heading-axis direction in firmware.",
+      "allowance_mm": [
+        20,
+        20,
+        8.3
+      ]
+    },
+    {
+      "component": "Controller",
+      "name": "D1 mini ESP8266 from existing BoatSpeed V2 project",
+      "dimensions_mm": null,
+      "note": "D1 mini on rear-lid tie-down shelf. Actual PCB/header dimensions need checking. Not the ESP32-C3 vest remote.",
+      "allowance_mm": [
+        34.2,
+        25.6,
+        12
+      ]
+    }
+  ]
+}

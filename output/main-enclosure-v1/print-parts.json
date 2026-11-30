@@ -1,0 +1,26 @@
+{
+  "stls": [
+    "MainShell",
+    "RearLid",
+    "BatteryTray",
+    "DisplayClamp0",
+    "DisplayClamp1",
+    "ChargeCover",
+    "MountSpacer0"
+  ],
+  "quantities": {
+    "MainShell": 1,
+    "RearLid": 1,
+    "BatteryTray": 1,
+    "DisplayClamp0": 1,
+    "DisplayClamp1": 1,
+    "ChargeCover": 1,
+    "MountSpacer0": 4
+  },
+  "display_clamps": "both supplied; distinct handed hole locations",
+  "optional_fit_test": {
+    "stl": "OPTIONAL_ButtonHoleFitTest.stl",
+    "quantity": 1,
+    "part_of_assembly": false
+  }
+}

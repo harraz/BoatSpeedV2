@@ -1,0 +1,19 @@
+{
+  "opened_in_native_gui": true,
+  "freecad_version": [
+    "1",
+    "1",
+    "4"
+  ],
+  "object_count": 27,
+  "native_view_providers": true,
+  "geometry_valid": true,
+  "solid_count": 1,
+  "bracket_visible": true,
+  "construction_hidden": true,
+  "native_sketch_count": 7,
+  "embedded_file_read_error": false,
+  "recompute_errors": [],
+  "volume_mm3": 168316.45871709162,
+  "passed": true
+}

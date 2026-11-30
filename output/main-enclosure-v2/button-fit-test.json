@@ -1,0 +1,16 @@
+{
+  "optional": true,
+  "size_mm": [
+    52,
+    28,
+    3.2
+  ],
+  "holes_left_to_right_mm": [
+    12.2,
+    12.4,
+    12.6
+  ],
+  "case_hole_mm": 12.4,
+  "closed_mesh": true,
+  "instructions": "Print flat with the same material/profile as the case. Test one actual switch at a time. Choose a free sliding fit without forcing. Retaining nut and seal must seat flat; change ButtonHoleDiameter and regenerate if 12.4 does not fit."
+}
