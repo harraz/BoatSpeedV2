@@ -1,0 +1,3 @@
+# Ordinary Python dependencies for make_previews.py (not PlatformIO firmware).
+numpy
+Pillow
