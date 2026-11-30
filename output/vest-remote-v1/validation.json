@@ -1,0 +1,106 @@
+{
+  "opened": true,
+  "freecad_version": [
+    "1",
+    "1",
+    "4"
+  ],
+  "errors": [],
+  "parameter_checks": [
+    {
+      "parameter": "CaseWidth",
+      "trial_mm": 82,
+      "valid_recompute": true
+    },
+    {
+      "parameter": "CaseHeight",
+      "trial_mm": 62,
+      "valid_recompute": true
+    },
+    {
+      "parameter": "FrontTop",
+      "trial_mm": 21,
+      "valid_recompute": true
+    },
+    {
+      "parameter": "ButtonPitch",
+      "trial_mm": 19,
+      "valid_recompute": true
+    }
+  ],
+  "checks": {
+    "seven_printable_valid_single_solids": true,
+    "nominal_clashes": [],
+    "restored_original_geometry": true,
+    "buttons": [
+      {
+        "index": 0,
+        "membrane_gap_mm": 0.1,
+        "actuator_gap_mm": 0.05,
+        "travel_assumption_mm": 0.25
+      },
+      {
+        "index": 1,
+        "membrane_gap_mm": 0.1,
+        "actuator_gap_mm": 0.05,
+        "travel_assumption_mm": 0.25
+      },
+      {
+        "index": 2,
+        "membrane_gap_mm": 0.1,
+        "actuator_gap_mm": 0.05,
+        "travel_assumption_mm": 0.25
+      }
+    ],
+    "paddles_clear_shell_at_0_3_mm_downstroke": true,
+    "loaded_lid_insertion_sampled_mm": [
+      -15,
+      -10,
+      -7,
+      -5,
+      -3,
+      -1,
+      0
+    ],
+    "loaded_lid_insertion_clashes": [],
+    "stl_meshes": {
+      "MainShell": {
+        "closed": true,
+        "facets": 11682,
+        "volume_mm3": 23122.162
+      },
+      "FrontBezel": {
+        "closed": true,
+        "facets": 5596,
+        "volume_mm3": 3324.23
+      },
+      "RearLid": {
+        "closed": true,
+        "facets": 5200,
+        "volume_mm3": 17783.625
+      },
+      "CarrierTray": {
+        "closed": true,
+        "facets": 816,
+        "volume_mm3": 1125.214
+      },
+      "Paddle0": {
+        "closed": true,
+        "facets": 500,
+        "volume_mm3": 190.908
+      },
+      "Paddle1": {
+        "closed": true,
+        "facets": 500,
+        "volume_mm3": 190.908
+      },
+      "Paddle2": {
+        "closed": true,
+        "facets": 500,
+        "volume_mm3": 190.908
+      }
+    },
+    "zip_integrity_and_thumbnail": true,
+    "rear_gasket_one_piece": true
+  }
+}

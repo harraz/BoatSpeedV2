@@ -1,0 +1,100 @@
+{
+  "version": "mechanical-fit-v1",
+  "envelope_mm": {
+    "width": 80.0,
+    "height": 60.0,
+    "depth_including_strap": 26.7,
+    "case_depth_without_strap": 22.4
+  },
+  "parts": {
+    "MainShell": {
+      "label": "A Main shell - button seats and electronics guides",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 23128.044,
+      "bounds_mm": [
+        80.0,
+        60.0,
+        17.2
+      ]
+    },
+    "FrontBezel": {
+      "label": "B Front bezel - PORT / REF / STBD",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 3323.46,
+      "bounds_mm": [
+        66.0,
+        30.0,
+        2.4
+      ]
+    },
+    "RearLid": {
+      "label": "C Rear lid - gasket groove and 20 mm webbing bridge",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 17783.848,
+      "bounds_mm": [
+        80.0,
+        60.0,
+        11.7
+      ]
+    },
+    "CarrierTray": {
+      "label": "D Button PCB carrier - 56 x 14 mm strip",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 1125.236,
+      "bounds_mm": [
+        64.0,
+        18.0,
+        2.8
+      ]
+    },
+    "Paddle0": {
+      "label": "E1 PORT captive paddle",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 191.225,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        2.4
+      ]
+    },
+    "Paddle1": {
+      "label": "E2 REFERENCE captive paddle",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 191.225,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        2.4
+      ]
+    },
+    "Paddle2": {
+      "label": "E3 STARBOARD captive paddle",
+      "valid": true,
+      "solids": 1,
+      "volume_mm3": 191.225,
+      "bounds_mm": [
+        12.0,
+        12.0,
+        2.4
+      ]
+    }
+  },
+  "intersections": [],
+  "unselected": [
+    "charger",
+    "3.3 V regulator",
+    "exact strap hardware"
+  ],
+  "assumptions": [
+    "Unheadered C3 SuperMini nominal PCB 22.52 x 18 x 1.6",
+    "EEMB LP403048 target pack 50 x 30.5 x 4.3; actual batch unmeasured",
+    "0.8 mm silicone; 0.6 mm installed perimeter thickness; centre travel must be tested",
+    "Generic 6 x 6 x 4.3 tactile switches; 0.25 mm stroke assumed for clearance analysis"
+  ]
+}

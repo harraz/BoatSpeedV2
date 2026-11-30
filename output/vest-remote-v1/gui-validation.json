@@ -1,0 +1,58 @@
+{
+  "freecad_version": [
+    "1",
+    "1",
+    "4"
+  ],
+  "original_error_reproduced": true,
+  "original_error": "Reading failed from embedded file: GuiDocument.xml (184034 bytes, 2782 bytes compressed)",
+  "cause": "Incomplete manually generated GuiDocument.xml, including a missing Camera element required by the native reader.",
+  "repair": "Saved native GUI view-provider data using FreeCADGui; preview script now preserves GuiDocument.xml.",
+  "source": "https://github.com/FreeCAD/FreeCAD/blob/1.1.4/src/Gui/Document.cpp#L1896-L1985",
+  "opened_with_gui": true,
+  "object_count": 285,
+  "view_providers_available": true,
+  "main_shell_visible": true,
+  "construction_hidden": true,
+  "embedded_file_read_error": false,
+  "geometry_volumes_unchanged": true,
+  "parts": {
+    "MainShell": {
+      "valid": true,
+      "volume": 23128.04374346344,
+      "solids": 1
+    },
+    "FrontBezel": {
+      "valid": true,
+      "volume": 3323.4599928204316,
+      "solids": 1
+    },
+    "RearLid": {
+      "valid": true,
+      "volume": 17783.847772676843,
+      "solids": 1
+    },
+    "CarrierTray": {
+      "valid": true,
+      "volume": 1125.2359058994807,
+      "solids": 1
+    },
+    "Paddle0": {
+      "valid": true,
+      "volume": 191.22481783319364,
+      "solids": 1
+    },
+    "Paddle1": {
+      "valid": true,
+      "volume": 191.22481783319367,
+      "solids": 1
+    },
+    "Paddle2": {
+      "valid": true,
+      "volume": 191.22481783319367,
+      "solids": 1
+    }
+  },
+  "passed": true,
+  "limitation": "Offscreen GUI file-restore check; OpenGL viewport rendering is unavailable in this session."
+}

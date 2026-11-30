@@ -1,0 +1,425 @@
+"""BoatSpeed vest remote, mechanical fit model v1.
+
+Run as a FreeCAD macro, or with a Python interpreter that can import FreeCAD.
+Native primitives, boolean features, and a Spreadsheet are saved in the FCStd.
+No Python FeatureProxy or external workbench is needed to reopen the result.
+All dimensions are millimetres. The battery and electronics are fit envelopes.
+"""
+import os
+import math
+import json
+import itertools
+import FreeCAD as App
+import Part
+import MeshPart
+
+OUT = os.environ.get('VEST_REMOTE_OUTPUT', os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(OUT, exist_ok=True)
+NAME = 'BoatSpeed_Vest_Remote_v1'
+if NAME in App.listDocuments():
+    App.closeDocument(NAME)
+doc = App.newDocument(NAME)
+doc.Label = 'BoatSpeed | three-button vest remote | fit model v1'
+doc.Comment = 'Mechanical prototype. Verify actual electronics and leak-test the empty case before use.'
+
+dim = doc.addObject('Spreadsheet::Sheet', 'Dimensions')
+dim.Label = '01 Dimensions - edit column B, then recompute'
+params = [
+ ('CaseWidth',80,'Case width; nominal design 80'),
+ ('CaseHeight',60,'Case height; nominal design 60'),
+ ('CornerRadius',8,'Vertical corner radius'),
+ ('Wall',3,'Main side-wall thickness'),
+ ('FrontTop',20,'Top of main shell; moves the complete button stack'),
+ ('FrontThickness',2,'Roof thickness'),
+ ('LidThickness',2.4,'Rear lid thickness'),
+ ('RearGap',0.4,'Assembled gap above rear lid; compression stops set this'),
+ ('RearGrooveDepth',0.2,'Rear gasket recess depth in lid'),
+ ('GasketNominal',0.8,'Uncompressed silicone gasket sheet thickness'),
+ ('SealInset',0.8,'Outer rear gasket inset; gasket also seals each screw boss'),
+ ('SealWidth',1.4,'Rear gasket strip width'),
+ ('ServiceInset',4,'Rear access aperture inset; loaded lid must pass through'),
+ ('FrontGrooveDepth',0.2,'Front membrane recess in shell'),
+ ('FrontGap',0.4,'Assembled gap above shell face; front compression stops'),
+ ('MembraneNominal',0.8,'Uncompressed silicone membrane sheet'),
+ ('BezelThickness',2,'Printed front frame thickness'),
+ ('ButtonPitch',20,'Centre-to-centre spacing'),
+ ('ButtonY',42,'Button row centre, measured from lower edge'),
+ ('ButtonAperture',10.4,'Shell and bezel aperture diameter'),
+ ('MembraneWidth',58,'Continuous membrane cut width'),
+ ('MembraneHeight',20,'Continuous membrane cut height'),
+ ('ButtonPCBWidth',56,'Custom/perfboard strip width; not a purchased PCB'),
+ ('ButtonPCBHeight',14,'Custom/perfboard strip height'),
+ ('ButtonPCBThickness',1.6,'Button PCB thickness'),
+ ('TactileHeight',4.3,'Total switch height above PCB'),
+ ('BatteryLength',50,'EEMB LP403048 pack length, excluding wire/plug'),
+ ('BatteryWidth',30.5,'EEMB LP403048 pack width'),
+ ('BatteryThickness',4.3,'EEMB LP403048 pack thickness'),
+ ('BatteryX',36.4,'Battery left edge; nominal placement'),
+ ('BatteryY',5.5,'Battery lower edge; nominal placement'),
+ ('BatteryZ',5.5,'Battery lower surface; tape/foam occupies 0.3 gap below'),
+ ('BoardLength',22.52,'C3 SuperMini PCB length; verify actual board'),
+ ('BoardWidth',18,'C3 SuperMini PCB width; verify actual board'),
+ ('BoardThickness',1.6,'Assumed C3 PCB thickness'),
+ ('BoardX',8,'C3 left/antenna edge'),
+ ('BoardY',13,'C3 lower edge; clears the rear corner screw boss'),
+ ('BoardZ',6.2,'C3 lower PCB surface; no pin headers'),
+ ('StrapWidth',20,'Webbing width'),
+ ('StrapClearance',1,'Extra lateral webbing clearance'),
+ ('StrapGap',2.5,'Rear bridge opening height'),
+ ('StrapBridgeThickness',1.8,'Back plate thickness of strap bridge'),
+]
+dim.set('A1','Parameter'); dim.set('B1','Value (mm)'); dim.set('C1','Meaning / assumption')
+for row,(alias,value,note) in enumerate(params,2):
+    # Unitless spreadsheet numbers are interpreted as mm by the native length
+    # properties. This keeps expressions with offsets/scalars dimensionally simple.
+    dim.set('A'+str(row),alias); dim.set('B'+str(row),str(value))
+    dim.setAlias('B'+str(row),alias); dim.set('C'+str(row),note)
+dim.setColumnWidth('A',185); dim.setColumnWidth('B',100); dim.setColumnWidth('C',580)
+dim.setStyle('A1:C1','bold','add')
+dim.setBackground('A1:C1',(0.08,0.18,0.28))
+dim.setForeground('A1:C1',(1.,1.,1.))
+doc.recompute()
+
+build = doc.addObject('App::DocumentObjectGroup','Construction')
+build.Label = '90 Native construction history (normally hidden)'
+prints = doc.addObject('App::DocumentObjectGroup','PrintedParts')
+prints.Label = '02 Printed parts - assembled positions'
+refs = doc.addObject('App::DocumentObjectGroup','FitReferences')
+refs.Label = '03 Electronics and cut silicone - reference only'
+hardware = doc.addObject('App::DocumentObjectGroup','Fasteners')
+hardware.Label = '04 Fastener envelopes - reference only'
+
+colours={}; exported=[]; references=[]; visible=[]
+def P(alias): return 'Dimensions.'+alias
+def v(x): return str(x)
+def add(*args): return '('+' + '.join(v(x) for x in args)+')'
+def sub(a,b): return '('+v(a)+' - '+v(b)+')'
+def mul(a,b): return '('+v(a)+' * '+v(b)+')'
+def div(a,b): return '('+v(a)+' / '+v(b)+')'
+def expr(obj,prop,value):
+    if isinstance(value,(int,float)): setattr(obj,prop,value)
+    else: obj.setExpression(prop,value)
+def pos(obj,x,y,z):
+    for axis,value in zip('xyz',(x,y,z)):
+        if isinstance(value,(int,float)):
+            obj.setExpression('Placement.Base.'+axis,str(value))
+        else: obj.setExpression('Placement.Base.'+axis,value)
+def source(obj):
+    build.addObject(obj)
+    if 'Visibility' in obj.PropertiesList: obj.Visibility=False
+    if obj.ViewObject: obj.ViewObject.Visibility=False
+    return obj
+def box(name,x,y,z,w,h,t):
+    o=doc.addObject('Part::Box',name)
+    for prop,value in [('Length',w),('Width',h),('Height',t)]: expr(o,prop,value)
+    pos(o,x,y,z)
+    return source(o)
+def cyl(name,x,y,z,r,t):
+    o=doc.addObject('Part::Cylinder',name)
+    expr(o,'Radius',r); expr(o,'Height',t); pos(o,x,y,z)
+    return source(o)
+def fuse(name,objects):
+    if len(objects)==1:return objects[0]
+    o=doc.addObject('Part::MultiFuse',name); o.Shapes=objects; o.Refine=True
+    return source(o)
+def cut(name,base,tools):
+    tool=fuse(name+'Tools',tools) if isinstance(tools,list) else tools
+    o=doc.addObject('Part::Cut',name); o.Base=base; o.Tool=tool; o.Refine=True
+    return source(o)
+def rr(name,x,y,w,h,r,z,t):
+    # Rounded rectangular prism with editable native dimensions.
+    pieces=[box(name+'WebX',add(x,r),y,z,sub(w,mul(2,r)),h,t),
+            box(name+'WebY',x,add(y,r),z,w,sub(h,mul(2,r)),t)]
+    for ix,xx in enumerate((add(x,r),sub(add(x,w),r))):
+        for iy,yy in enumerate((add(y,r),sub(add(y,h),r))):
+            pieces.append(cyl(name+'Corner'+str(ix)+str(iy),xx,yy,z,r,t))
+    return fuse(name,pieces)
+def ring(name,x,y,w,h,r,border,z,t):
+    return cut(name,rr(name+'Outer',x,y,w,h,r,z,t),
+               rr(name+'Inner',add(x,border),add(y,border),sub(w,mul(2,border)),
+                  sub(h,mul(2,border)),sub(r,border),sub(z,.05),add(t,.1)))
+def finish(obj,label,group,colour,printable=False,note=''):
+    # Move only the result out of the construction group; its history stays nested.
+    build.removeObject(obj); group.addObject(obj); obj.Label=label
+    obj.addProperty('App::PropertyString','BuildNote','Documentation'); obj.BuildNote=note
+    if 'Visibility' in obj.PropertiesList:obj.Visibility=True
+    colours[obj.Name]=colour
+    visible.append(obj)
+    if printable: exported.append(obj)
+    elif group != hardware: references.append(obj)
+    if obj.ViewObject:
+        obj.ViewObject.Visibility=True;obj.ViewObject.ShapeColor=colour
+        obj.ViewObject.LineColor=(.12,.14,.17)
+    return obj
+
+W=P('CaseWidth'); H=P('CaseHeight'); R=P('CornerRadius'); wall=P('Wall')
+F=P('FrontTop'); roof=sub(F,P('FrontThickness'))
+lidtop=P('LidThickness'); rearbase=add(lidtop,P('RearGap'))
+by=P('ButtonY'); xs=[sub(div(W,2),P('ButtonPitch')),div(W,2),add(div(W,2),P('ButtonPitch'))]
+rear_xy=[(7.5,7.5),(sub(W,7.5),7.5),(7.5,sub(H,7.5)),(sub(W,7.5),sub(H,7.5))]
+front_xy=[(x,y) for y in (sub(by,12),add(by,12)) for x in (10,div(W,2),sub(W,10))]
+carrier_xy=[(10,by),(sub(W,10),by)]
+
+# MAIN SHELL. A broad rear opening admits the loaded lid. The rear gasket follows
+# the perimeter and has connected annular sealing pads around all four screws.
+outer=rr('ShellOuter',0,0,W,H,R,rearbase,sub(F,rearbase))
+main_void=rr('MainCavity',wall,wall,sub(W,mul(2,wall)),sub(H,mul(2,wall)),
+             sub(R,wall),5,sub(roof,5))
+si=P('ServiceInset')
+service=rr('RearAccess',si,si,sub(W,mul(2,si)),sub(H,mul(2,si)),3,
+           sub(rearbase,.1),sub(5.1,sub(rearbase,.1)))
+shell=cut('ShellHollow',outer,[main_void,service])
+bosses=[]
+for i,(x,y) in enumerate(rear_xy): bosses.append(cyl('RearBoss'+str(i),x,y,rearbase,3.8,sub(10.0,rearbase)))
+for i,(x,y) in enumerate(front_xy):bosses.append(cyl('FrontBoss'+str(i),x,y,sub(F,7),2.9,7))
+for i,(x,y) in enumerate(carrier_xy):bosses.append(cyl('CarrierBoss'+str(i),x,y,sub(F,6.6),2.6,4.7))
+
+# Electronics supports belong to the REAR LID, so removing the lid also exposes
+# the battery and C3. Feet fit through the shell's smaller rear service opening;
+# bridges start above its flange. No screw/clip presses on the battery pouch.
+lid_mounts=[
+ box('BatterySupport',35,13,lidtop,32.0,34,sub(5.2,lidtop)),
+ box('BatteryLeftGuide',34.2,14,5.2,1.2,30,1.8),
+ box('BatteryLeftBridge',34.2,14,5.1,2,30,.2),
+ box('BatteryRightBridge',65,14,5.1,4.2,30,.2),
+ box('BatteryRightGuide',68.0,14,5.2,1.2,30,1.8),
+ box('C3Foot',14,14,lidtop,14,12,sub(5.3,lidtop)),
+ box('C3SupportPlate',7,12,5.3,24.8,20,sub(P('BoardZ'),5.3)),
+ box('PowerCircuitFoot',14,36,lidtop,17,10,sub(5.1,lidtop)),
+ box('PowerCircuitPad',11.5,35,5.1,21,18,.2),
+]
+
+# C3 cradle supports only PCB edges; USB-C points inward. No pin headers assumed.
+bx=P('BoardX'); yy=P('BoardY'); bz=P('BoardZ'); bl=P('BoardLength'); bw=P('BoardWidth')
+lid_mounts.extend([
+ box('C3BottomRail',sub(bx,1),sub(yy,1),5.3,add(bl,2),1.0,sub(bz,5.3)),
+ box('C3TopRail',sub(bx,1),add(yy,bw),5.3,add(bl,2),1.0,sub(bz,5.3)),
+ box('C3OuterLowerStop',sub(bx,1),sub(yy,1),5.3,1.0,4,add(sub(bz,5.3),1.2)),
+ box('C3OuterUpperStop',sub(bx,1),sub(add(yy,bw),3),5.3,1.0,4,add(sub(bz,5.3),1.2)),
+ box('C3InnerLowerStop',add(bx,bl),sub(yy,1),5.3,1.0,4,add(sub(bz,5.3),1.2)),
+ box('C3InnerUpperStop',add(bx,bl),sub(add(yy,bw),3),5.3,1.0,4,add(sub(bz,5.3),1.2)),
+])
+shell=fuse('ShellWithSupports',[shell]+bosses)
+shell_tools=[]
+for i,(x,y) in enumerate(rear_xy):shell_tools.append(cyl('RearPilot'+str(i),x,y,sub(rearbase,.1),1.05,6.8))
+for i,(x,y) in enumerate(front_xy):shell_tools.append(cyl('FrontPilot'+str(i),x,y,sub(F,5.5),.8,6))
+for i,(x,y) in enumerate(carrier_xy):shell_tools.append(cyl('CarrierPilot'+str(i),x,y,sub(F,6.7),.8,3.8))
+for i,x in enumerate(xs):shell_tools.append(cyl('ButtonRoofOpening'+str(i),x,by,sub(roof,.1),div(P('ButtonAperture'),2),3))
+mw=P('MembraneWidth'); mh=P('MembraneHeight'); mx=sub(div(W,2),div(mw,2)); my=sub(by,div(mh,2))
+shell_tools.append(rr('MembraneSeat',mx,my,mw,mh,2,sub(F,P('FrontGrooveDepth')),add(P('FrontGrooveDepth'),.1)))
+# Engraved legends are stored as ordinary BREP tools; reopening the FCStd does
+# not need a font installed. Regenerating the macro needs one of these fonts.
+font_candidates=[('/usr/share/fonts/truetype/dejavu/','DejaVuSans.ttf'),
+                 (os.path.join(App.getResourceDir(),'data','fonts')+os.sep,'FreeSans.ttf'),
+                 ('C:/Windows/Fonts/','arial.ttf')]
+font=next(((directory,filename) for directory,filename in font_candidates
+           if os.path.exists(os.path.join(directory,filename))),None)
+if font:
+    for i,(x,text) in enumerate(zip(xs,['PORT','REF','STBD'])):
+        letters=Part.makeWireString(text,font[0],font[1],3.5)
+        faces=Part.makeCompound([Part.makeFace(letter,'Part::FaceMakerBullseye') for letter in letters])
+        bounds=faces.BoundBox
+        faces.translate(App.Vector(-(bounds.XMin+bounds.XMax)/2,-bounds.YMin,0))
+        obj=doc.addObject('Part::Feature','Legend'+str(i))
+        obj.Shape=faces.extrude(App.Vector(0,0,.6))
+        pos(obj,x,sub(by,21),sub(F,.4));source(obj);shell_tools.append(obj)
+shell=finish(cut('MainShell',shell,shell_tools),'A Main shell - button seats and electronics guides',prints,(.14,.24,.31),True,
+ 'Rear M2.5 and front M2 blind pilot holes. Battery adhesive/foam retention; no pressure on pouch. Sand all gasket lands.')
+
+# FRONT FRAME. Six feet stop compression at 0.6 mm for 0.8 mm sheet.
+bezel_z=add(F,P('FrontGap')); bezel_x=sub(div(W,2),33); bezel_y=sub(by,15)
+bezel=rr('BezelBlank',bezel_x,bezel_y,66,30,5,bezel_z,P('BezelThickness'))
+bezel=fuse('BezelWithCompressionStops',[bezel]+[
+ cyl('FrontCompressionStop'+str(i),x,y,F,1.9,P('FrontGap')) for i,(x,y) in enumerate(front_xy)])
+tools=[]
+for i,x in enumerate(xs):tools.append(cyl('BezelButtonOpening'+str(i),x,by,sub(bezel_z,.1),div(P('ButtonAperture'),2),add(P('BezelThickness'),.2)))
+for i,(x,y) in enumerate(front_xy):
+    tools.append(cyl('BezelScrewClearance'+str(i),x,y,sub(F,.1),1.1,add(P('BezelThickness'),P('FrontGap'),.2)))
+    tools.append(cyl('BezelScrewHead'+str(i),x,y,sub(add(bezel_z,P('BezelThickness')),1.0),2.05,1.1))
+bezel=finish(cut('FrontBezel',bezel,tools),'B Front bezel - PORT / REF / STBD',prints,(.86,.88,.87),True,
+ 'Six M2 x 6 low-profile pan-head screws, head <=4 mm dia. Switches are unlit. Silicone is not cut at the three openings.')
+
+# REAR LID. Separate locating tongue, gasket groove, dry-side seal and wet-side screws.
+lid=rr('LidBlank',0,0,W,H,R,0,lidtop)
+loc=ring('LidLocatingTongue',add(si,.3),add(si,.3),sub(W,mul(2,add(si,.3))),
+         sub(H,mul(2,add(si,.3))),2.7,.9,lidtop,1.4)
+loc=cut('LidLipCornerReliefs',loc,[cyl('LipCornerRelief'+str(i),x,y,sub(lidtop,.05),4.2,1.5) for i,(x,y) in enumerate(rear_xy)])
+stops=[
+ box('RearStopLeft',2.4,sub(div(H,2),2),lidtop,1.2,4,P('RearGap')),
+ box('RearStopRight',sub(W,3.6),sub(div(H,2),2),lidtop,1.2,4,P('RearGap')),
+ box('RearStopBottom',sub(div(W,2),2),2.4,lidtop,4,1.2,P('RearGap')),
+ box('RearStopTop',sub(div(W,2),2),sub(H,3.6),lidtop,4,1.2,P('RearGap')),
+]
+strapw=add(P('StrapWidth'),P('StrapClearance'))
+strapx=sub(div(W,2),div(add(strapw,6),2)); strapz=mul(-1,add(P('StrapGap'),P('StrapBridgeThickness')))
+bridge=box('StrapBridgeBlank',strapx,17,strapz,add(strapw,6),26,mul(-1,strapz))
+bridge=cut('StrapBridge',bridge,box('StrapTunnel',add(strapx,3),16.9,mul(-1,P('StrapGap')),strapw,26.2,add(P('StrapGap'),.1)))
+lid=fuse('LidWithStrapBridge',[lid,loc,bridge]+stops+lid_mounts)
+seal_i=P('SealInset'); sealw=sub(W,mul(2,seal_i)); sealh=sub(H,mul(2,seal_i))
+def rear_seal_profile(name,z,t):
+    perimeter=ring(name+'Perimeter',seal_i,seal_i,sealw,sealh,sub(R,seal_i),P('SealWidth'),z,t)
+    pads=[];holes=[]
+    for i,(x,y) in enumerate(rear_xy):
+        pads.append(cyl(name+'Pad'+str(i),x,y,z,3.5,t))
+        # Two left pads connect to the left seal; two right pads to the right.
+        left=(i in (0,2))
+        wx=seal_i if left else x
+        ww=sub(x,seal_i) if left else sub(sub(W,seal_i),x)
+        pads.append(box(name+'Web'+str(i),wx,sub(y,1),z,ww,2,t))
+        holes.append(cyl(name+'ScrewHole'+str(i),x,y,sub(z,.05),1.5,add(t,.1)))
+    return cut(name,fuse(name+'Joined',[perimeter]+pads),holes)
+groove=rear_seal_profile('RearSealGroove',sub(lidtop,P('RearGrooveDepth')),add(P('RearGrooveDepth'),.1))
+tools=[groove]
+for i,(x,y) in enumerate(rear_xy):
+    tools.append(cyl('LidScrewClearance'+str(i),x,y,-.1,1.4,add(lidtop,P('RearGap'),.2)))
+    cone=doc.addObject('Part::Cone','LidCountersink'+str(i));cone.Radius1=2.65;cone.Radius2=1.4;cone.Height=1.25;pos(cone,x,y,0);source(cone);tools.append(cone)
+lid=finish(cut('RearLid',lid,tools),'C Rear lid - gasket groove and 20 mm webbing bridge',prints,(.18,.30,.37),True,
+ 'Four M2.5 x 8 countersunk screws. Rear bridge accepts 20 mm webbing; not a tested load-bearing clip. Support the bridge when printing.')
+
+# PRINTED BUTTON PCB CARRIER. PCB is a separate reference, not a printed part.
+carrier_z=sub(F,9.4); pcb_z=add(carrier_z,.75); pcb_top=add(pcb_z,P('ButtonPCBThickness'))
+carrier=rr('CarrierBlank',8,sub(by,9),sub(W,16),18,2,carrier_z,2.8)
+carrier=cut('CarrierTray',carrier,[
+ box('CarrierBoardRecess',sub(div(W,2),div(add(P('ButtonPCBWidth'),.5),2)),sub(by,7.25),pcb_z,
+     add(P('ButtonPCBWidth'),.5),14.5,3),
+ box('CarrierWiringWindow',14,sub(by,5),sub(carrier_z,.1),sub(W,28),10,3.0),
+]+[cyl('CarrierScrew'+str(i),x,y,sub(carrier_z,.1),1.1,3.0) for i,(x,y) in enumerate(carrier_xy)])
+carrier=finish(carrier,'D Button PCB carrier - 56 x 14 mm strip',prints,(.42,.50,.54),True,
+ 'Two M2 x 6 pan-head screws from rear into body pilots. Mount PCB with removable insulating tape/adhesive along support ledges; verify switch lead clearance.')
+
+# Three captive, unlit button paddles. Retention flange stays below roof.
+paddles=[]
+for i,(x,label,colour) in enumerate(zip(xs,['PORT','REFERENCE','STARBOARD'],[(.83,.28,.28),(.88,.66,.20),(.20,.65,.48)])):
+    bottom=sub(F,2.7)
+    flange=cyl('PaddleFlange'+str(i),x,by,bottom,6,.5)
+    head=cyl('PaddleHead'+str(i),x,by,add(bottom,.5),4.75,1.9)
+    paddle=fuse('Paddle'+str(i),[flange,head])
+    paddle=finish(paddle,'E'+str(i+1)+' '+label+' captive paddle',prints,colour,True,
+      'Sand and round the top edge before assembly. 0.1 mm rest gap to membrane; roughly 0.05 mm rest gap to switch actuator. Verify no preload.')
+    paddles.append(paddle)
+
+# REFERENCE-ONLY PARTS AND ENVELOPES.
+membrane=rr('FrontMembrane',mx,my,mw,mh,2,sub(F,P('FrontGrooveDepth')),add(P('FrontGap'),P('FrontGrooveDepth')))
+membrane=finish(membrane,'Silicone front sheet - 58 x 20 x 0.8 mm before compression',refs,(.32,.69,.73),False,
+ 'Reference, do not print. Continuous unperforated sheet. Shown compressed to 0.6 mm. Front screw holes are outside its perimeter.')
+gasket=rear_seal_profile('RearGasket',sub(lidtop,P('RearGrooveDepth')),add(P('RearGap'),P('RearGrooveDepth')))
+gasket=finish(gasket,'Silicone rear gasket - cut from 0.8 mm sheet',refs,(.32,.69,.73),False,
+ 'Reference, do not print. Perimeter plus four connected screw-sealing pads; 3 mm holes. Shown compressed to 0.6 mm. Use supplied SVG, not a plain rectangular ring.')
+pcb=box('ButtonPCB',sub(div(W,2),div(P('ButtonPCBWidth'),2)),sub(by,div(P('ButtonPCBHeight'),2)),pcb_z,
+        P('ButtonPCBWidth'),P('ButtonPCBHeight'),P('ButtonPCBThickness'))
+pcb=finish(pcb,'Button PCB - custom strip / perfboard envelope',refs,(.10,.42,.30),False,'Reference only. Actual board and hole pattern must be made/measured.')
+switches=[]
+for i,x in enumerate(xs):
+    base=box('TactileBase'+str(i),sub(x,3),sub(by,3),pcb_top,6,6,1.5)
+    actuator=cyl('TactileActuator'+str(i),x,by,add(pcb_top,1.5),1.75,sub(P('TactileHeight'),1.5))
+    switches.append(finish(fuse('TactileSwitch'+str(i),[base,actuator]),'6 x 6 x 4.3 mm tactile switch '+str(i+1),refs,(.10,.12,.13),False,
+       'DAOKI B07X8S99RH size envelope. Measure actual actuator travel and solder tails before making carrier/PCB.'))
+board=box('C3Board',bx,yy,bz,bl,bw,P('BoardThickness'))
+board=finish(board,'ESP32-C3 SuperMini PCB - nominal 22.52 x 18 mm',refs,(.09,.25,.49),False,
+ 'Aideepen Amazon B0GQM4SRS3. Generic SuperMini dimensions, not a manufacturer-verified mechanical drawing for that exact batch. No pin headers.')
+usb=box('C3USB',sub(add(bx,bl),1.0),add(yy,4.5),add(bz,P('BoardThickness')),3.2,9,3.2)
+usb=finish(usb,'C3 USB-C connector - approximate envelope',refs,(.68,.71,.73),False,
+ 'No external opening. Remove/disconnect battery or release board for cable service if required; verify cable body fit.')
+chip=finish(box('C3Chip',add(bx,8),add(yy,6),add(bz,P('BoardThickness')),6,6,1.1),'C3 chip envelope',refs,(.10,.11,.13))
+ant=finish(box('C3Antenna',add(bx,.5),add(yy,6),add(bz,P('BoardThickness')),3.5,6,1.5),'C3 antenna - faces outward to left plastic wall',refs,(.82,.70,.48),False,
+ 'Keep metal, battery, wires and conductive filament away from this end. Antenna tuning/range are not verified by the CAD model.')
+battery=finish(box('Battery',P('BatteryX'),P('BatteryY'),P('BatteryZ'),P('BatteryWidth'),P('BatteryLength'),P('BatteryThickness')),
+  'EEMB LP403048 3.7 V 500 mAh battery - 50 x 30.5 x 4.3 mm',refs,(.73,.75,.77),False,
+  'Amazon B095W6742D. Pack dimensions from listing; wire/connector routed beside the top of cell. Leave clearance and use removable thin foam/tape. Never clamp pouch.')
+power=finish(box('PowerBay',11.5,sub(by,7),5.3,21,18,4.0),
+  'Reserved power-circuit envelope - 21 x 18 x 4 mm (TBD)',refs,(.65,.39,.72),False,
+  'PLACEHOLDER ONLY. Final LiPo charger and 3.3 V regulator not selected. Does not assert any particular module fits or is electrically suitable. Internal access through rear lid.')
+plug=finish(box('BatteryPlug',70,38,5.3,5,8,3),
+  'Battery plug / wiring space - approximate',refs,(.88,.87,.78),False,'Reference only. Confirm actual JST plug polarity and strain relief.')
+
+# Screw shape envelopes aid reviewing head clearances; not purchased part models.
+for i,(x,y) in enumerate(front_xy):
+    top=add(bezel_z,P('BezelThickness'))
+    shank=cyl('FrontScrewShaft'+str(i),x,y,sub(top,6),.98,5)
+    head=cyl('FrontScrewCap'+str(i),x,y,sub(top,1),1.9,1)
+    finish(fuse('FrontScrew'+str(i),[shank,head]),'Front M2 x 6 screw '+str(i+1),hardware,(.36,.39,.41))
+
+notes=doc.addObject('App::FeaturePython','ReadMe')
+notes.Label='00 START HERE - fit model, not a waterproof-certified enclosure'
+for key,text in {
+ 'Status':'Mechanical fit prototype v1. CAD solid checks are not physical fit or waterproof certification.',
+ 'Battery':'EEMB LP403048, 3.7 V 500 mAh, target 50 x 30.5 x 4.3 mm. Amazon B095W6742D. Measure actual pack before printing.',
+ 'Controller':'Aideepen C3 SuperMini B0GQM4SRS3. Nominal PCB 22.52 x 18, no headers; actual batch dimensions must be checked.',
+ 'Power':'PowerBay is only reserved space. Charger/regulator and charging current still need selection. Never connect LiPo directly to 3V3; board USB does not establish a battery charger.',
+ 'Silicone':'0.8 mm nominal solid silicone; front and rear perimeter shown at 0.6 mm compressed. Rear gasket also seals around screw bosses. Flat sheet needs no mold. Test empty case for leaks.',
+ 'Buttons':'Three captive paddles actuate three 6 x 6 x 4.3 mm tactile switches through an unbroken sheet. Paddles must move freely; no rest preload.',
+ 'Assembly':'Remove rear lid to service. Battery and electronics supports are on the lid. The broad rear opening and relieved locating lip admit the loaded lid. See README for dimensions and limits.',
+ 'Editing':'Edit Dimensions column B, then recompute. Native construction updates without any external Python module. Check clearances again after every dimensional change.',
+ 'PurchaseLinks':'Amazon only: board https://www.amazon.com/dp/B0GQM4SRS3 ; battery https://www.amazon.com/dp/B095W6742D ; switches https://www.amazon.com/dp/B07X8S99RH',
+}.items():
+    notes.addProperty('App::PropertyString',key,'Design notes');setattr(notes,key,text)
+
+doc.recompute()
+for obj in doc.Objects:
+    if obj not in visible and obj.ViewObject:obj.ViewObject.Visibility=False
+if App.GuiUp:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+    # Start with complete outer assembly; references remain available in their group.
+    for obj in references:obj.ViewObject.Visibility=False
+doc.recompute()
+
+report={'version':'mechanical-fit-v1','envelope_mm':{},'parts':{},'intersections':[],
+        'unselected':['charger','3.3 V regulator','exact strap hardware'],
+        'assumptions':['Unheadered C3 SuperMini nominal PCB 22.52 x 18 x 1.6',
+                       'EEMB LP403048 target pack 50 x 30.5 x 4.3; actual batch unmeasured',
+                       '0.8 mm silicone; 0.6 mm installed perimeter thickness; centre travel must be tested',
+                       'Generic 6 x 6 x 4.3 tactile switches; 0.25 mm stroke assumed for clearance analysis']}
+all_shapes=[]
+for obj in exported:
+    s=obj.Shape
+    if not s.isValid() or len(s.Solids)!=1:raise RuntimeError(obj.Name+' is not one valid solid')
+    if s.Volume<=0:raise RuntimeError(obj.Name+' has no volume')
+    b=s.BoundBox
+    report['parts'][obj.Name]={'label':obj.Label,'valid':True,'solids':len(s.Solids),'volume_mm3':round(s.Volume,3),
+                            'bounds_mm':[round(b.XLength,3),round(b.YLength,3),round(b.ZLength,3)]}
+    s.exportStep(os.path.join(OUT,obj.Name+'.step'))
+    mesh=MeshPart.meshFromShape(Shape=s,LinearDeflection=.08,AngularDeflection=.20,Relative=False)
+    # STL files are laid flat on z=0 independently; FCStd and STEP keep assembled positions.
+    mesh.translate(-b.XMin,-b.YMin,-b.ZMin)
+    mesh.write(os.path.join(OUT,obj.Name+'.stl'))
+    all_shapes.append(s)
+
+# Collision checks cover printable parts, electronic envelopes, silicone and paddles.
+# Fastener interference with pilot holes is deliberate and excluded from this test.
+check=exported+references
+for a,b in itertools.combinations(check,2):
+    if not a.Shape.BoundBox.intersect(b.Shape.BoundBox):continue
+    volume=a.Shape.common(b.Shape).Volume
+    if volume>0.015:
+        report['intersections'].append({'a':a.Name,'b':b.Name,'volume_mm3':round(volume,4)})
+bb=Part.makeCompound(all_shapes).BoundBox
+report['envelope_mm']={'width':round(bb.XLength,2),'height':round(bb.YLength,2),'depth_including_strap':round(bb.ZLength,2),
+                       'case_depth_without_strap':round(bb.ZMax,2)}
+with open(os.path.join(OUT,'fit-check.json'),'w') as f:json.dump(report,f,indent=2)
+# Save true top-face outlines for a one-piece rear silicone cutting template.
+doc.recompute()
+topfaces=[f for f in gasket.Shape.Faces if abs(f.CenterOfMass.z-gasket.Shape.BoundBox.ZMax)<1e-5]
+paths=[]
+for face in topfaces:
+    for wire in face.Wires:
+        paths.append([[p.x,p.y] for p in wire.discretize(Deflection=.015)])
+with open(os.path.join(OUT,'rear-gasket-cut-paths.json'),'w') as f:json.dump(paths,f)
+Part.makeCompound([o.Shape for o in visible]).exportStep(os.path.join(OUT,'BoatSpeed_Vest_Remote_v1_assembly.step'))
+doc.saveAs(os.path.join(OUT,NAME+'.FCStd'))
+
+# Save meshes for independent previews without a graphical FreeCAD installation.
+preview=[]
+for obj in visible:
+    verts,faces=obj.Shape.tessellate(.18)
+    preview.append({'name':obj.Name,'label':obj.Label,'colour':colours[obj.Name],
+      'printed':obj in exported,'reference':obj in references,
+      'vertices':[[p.x,p.y,p.z] for p in verts],'faces':[list(f) for f in faces]})
+with open(os.path.join(OUT,'preview-meshes.json'),'w') as f:json.dump(preview,f)
+with open(os.path.join(OUT,'display-metadata.json'),'w') as f:
+    json.dump({'visible':[o.Name for o in exported],'colours':colours,
+               'names':[o.Name for o in doc.Objects]},f)
+print('SAVED',os.path.join(OUT,NAME+'.FCStd'))
+print('ENVELOPE',report['envelope_mm'])
+print('INTERSECTIONS',report['intersections'])
