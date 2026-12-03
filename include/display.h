@@ -17,6 +17,12 @@ struct DisplayState {
   float change = 0.0f; // Positive = lifted, independent of tack.
   float neutralDegrees = 5.0f;
   GpsReading gps;
+  bool showNgz = false;
+  bool windEstimateValid = false;
+  bool windReferenceStarboard = false;
+  float windFrom = 0.0f; // Magnetic bearing FROM which the wind is estimated.
+  float closeHauledAngle = 40.0f; // Assumption, not a wind measurement.
+
 };
 
 bool beginDisplay();

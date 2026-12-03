@@ -9,6 +9,17 @@ bool ready = false;  // check that the compass is responding
 // Inclusive neutral band: -5 through +5 degrees.
 constexpr float kNeutralDegrees = 5.0f;
 constexpr unsigned long kShiftPersistenceMs = 2000;
+constexpr unsigned long kViewHoldMs = 1000;
+constexpr float kCloseHauledAngleDegrees = 40.0f;
+bool showNgz = false;
+bool windEstimateAvailable = false;
+bool windReferenceStarboard = false;
+float estimatedWindFrom = 0.0f;
+
+float normalizeHeading(float heading) {
+  heading = fmodf(heading, 360.0f);
+  return heading < 0.0f ? heading + 360.0f : heading;
+}
 
 enum class ShiftStatus {
   OnReference,
@@ -70,7 +81,8 @@ TackReference *activeTack = nullptr;
 enum class ButtonAction {
   SelectPort,
   SelectStarboard,
-  SaveReference
+  SaveReference,
+  ToggleView
 };
 
 // Accept a change only after it remains steady for 25 ms.
@@ -81,6 +93,8 @@ struct Button {
   bool lastReading = HIGH;
   bool stableReading = HIGH;
   unsigned long changedAt = 0;
+  unsigned long pressedAt = 0;
+  bool longPressHandled = false;
 };
 
 Button portButton{A0, ButtonAction::SelectPort};
@@ -90,6 +104,11 @@ Button referenceButton{D3, ButtonAction::SaveReference};
 // Decide what a confirmed press does; keep this separate from debounce.
 void handleButtonPress(ButtonAction action) {
   switch (action) {
+    case ButtonAction::ToggleView:
+      showNgz = !showNgz;
+      Serial.println(showNgz ? "View: estimated NGZ" : "View: large shift number");
+      return; // Changing views never saves or resets a reference.
+
     case ButtonAction::SelectPort:
       activeTack = &portTack;
       resetShiftTracking();
@@ -113,6 +132,12 @@ void handleButtonPress(ButtonAction action) {
       // Only the reference button writes a tack's saved heading.
       activeTack->heading = currentHeading;
       activeTack->saved = true;
+      // A Ref tap asserts that the boat is settled close-hauled.
+      // On starboard, the wind is to the right of the bow; reverse on port.
+      windReferenceStarboard = activeTack == &starboardTack;
+      estimatedWindFrom = normalizeHeading(currentHeading +
+          (windReferenceStarboard ? kCloseHauledAngleDegrees : -kCloseHauledAngleDegrees));
+      windEstimateAvailable = true;
       resetShiftTracking();
       Serial.printf("%s reference saved: %.1f degrees\n",
                     activeTack->name, activeTack->heading);
@@ -152,8 +177,23 @@ void checkButton(Button &button) {
   if (reading != button.stableReading && now - button.changedAt >= 25) {
     button.stableReading = reading;
     if (reading == LOW) {
-      handleButtonPress(button.action);
+      button.pressedAt = now;
+      button.longPressHandled = false;
+      if (button.action != ButtonAction::SaveReference) handleButtonPress(button.action);
+    } else if (button.action == ButtonAction::SaveReference) {
+      // Delay a Ref save until release, so a view-switch hold cannot save.
+      if (!button.longPressHandled && now - button.pressedAt < kViewHoldMs) {
+        handleButtonPress(ButtonAction::SaveReference);
+      } else if (!button.longPressHandled) {
+        handleButtonPress(ButtonAction::ToggleView);
+        button.longPressHandled = true;
+      }
     }
+  }
+  if (button.action == ButtonAction::SaveReference && button.stableReading == LOW &&
+      !button.longPressHandled && now - button.pressedAt >= kViewHoldMs) {
+    handleButtonPress(ButtonAction::ToggleView);
+    button.longPressHandled = true;
   }
 }
 
@@ -199,6 +239,7 @@ void setup() {
   pinMode(D0, INPUT);        // Starboard: external 10 kohm pull-up to 3.3 V.
   pinMode(D3, INPUT_PULLUP); // Reference: button to GND; release during power-on/reset.
   Serial.begin(115200);
+  Serial.println("Ref: tap/release to save; hold 1 second to change view without saving.");
   delay(2000);
 
   beginDisplay();
@@ -362,10 +403,16 @@ void updateCompass() {
 // GPS freshness is independent of compass availability.
 DisplayState buildDisplayState(unsigned long now) {
   DisplayState screen;
+  screen.showNgz = showNgz;
+  screen.windEstimateValid = windEstimateAvailable;
+  screen.windReferenceStarboard = windReferenceStarboard;
+  screen.windFrom = estimatedWindFrom;
+  screen.closeHauledAngle = kCloseHauledAngleDegrees;
   screen.gps = getGpsReading(now);
   screen.neutralDegrees = kNeutralDegrees;
   screen.tackName = activeTack == nullptr ? "SELECT TACK" : activeTack->name;
   screen.referenceSaved = activeTack != nullptr && activeTack->saved;
+  screen.reference = activeTack == nullptr ? 0.0f : activeTack->heading;
   screen.headingValid = headingAvailable && now - headingUpdatedAt < 1000;
   screen.heading = currentHeading;
 
