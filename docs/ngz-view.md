@@ -1,5 +1,11 @@
 # Estimated no-go-zone view
 
+Reviewed December 2, 2026. For the operating walkthrough, see the [user manual](user-manual.md).
+
+![Software-rendered NGZ example; sample data, not a device capture](images/screen-ngz-headed.png)
+
+This illustration uses the current display code with a software drawing adapter. It is not a photo of the physical TFT.
+
 ## Controls
 
 - Select Port or Starboard as usual.
@@ -45,3 +51,9 @@ References, wind estimate, and view selection are kept in RAM and reset after po
 5. Hold Ref again to return to the large shift number. A continued hold must not keep toggling.
 
 Build and host checks cover port/starboard signs, bearing wrap, rejected saves, hold-versus-tap behavior, graphic bounds, missing estimates/headings, and changed-field rendering. Hardware behavior still needs these checks on the actual device.
+
+## Screen wording and validity
+
+STEADY means the current heading is within the inclusive +/-5 degree band around the selected tack's reference. It does not mean no reference exists. REF SAVED confirms the selected tack's stored heading. A reference for the other tack is kept separately; selecting it does not capture a new one. A successful save needs a selected tack and a compass reading less than one second old.
+
+NGZ wind bearings and compass headings use the sensor-derived magnetic convention marked M. There is no magnetic-declination correction, installed-axis offset, calibration routine, or tilt compensation in this firmware. The estimate is not a direct observation of wind or a validated upwind performance model.

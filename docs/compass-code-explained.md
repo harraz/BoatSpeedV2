@@ -2,6 +2,12 @@
 
 A guided introduction to the BoatSpeed v2 compass test, for readers who know basic C. Follow the sections in order: each builds the vocabulary needed by the next. The examples describe the working IST8310 test, not the GPS inside the same module.
 
+## Scope of this teaching guide
+
+Reviewed December 2, 2026. Sections 1-17 deliberately explain the **saved compass-only test from November 22**, including its line-numbered listing. They are not instructions to replace today's `src/main.cpp` with that old sketch. In those sections, "our program" and "comes later" refer to that test.
+
+The current instrument already calculates heading, handles buttons and GPS, and draws two display views. Read [Section 18](#18-how-the-test-connects-to-the-current-firmware) for the bridge to today's code, [the user manual](user-manual.md) for operation, and [the wiring guide](gps-connection.md) before connecting the complete instrument. In particular, GPS TX is now connected to D6 even though the isolated test below leaves TX/RX disconnected.
+
 ## 1 Start with the question our program asks
 
 We want the D1 mini to ask the compass:
@@ -16,7 +22,7 @@ The results look like this:
 X: 52   Y: -71   Z: -87
 ```
 
-These are raw sensor counts: integer readings before conversion or calibration. They are not degrees. The program currently proves that we can request and retrieve measurements. Calculating boat heading comes later.
+These are raw sensor counts: integer readings before conversion or calibration. They are not degrees. The saved test proves that we can request and retrieve measurements. Calculating boat heading comes later.
 
 There are three participants:
 
@@ -1125,4 +1131,47 @@ For teaching, Sections 1â€“9 form the hardware conversation lesson; Sections 10â
 
 This guide describes the saved sketch on November 22, 2026. Later source changes can alter line numbers and behavior.
 
-Source snapshot SHA256: `ebd2e18e3933bf99357cea13687a3f7b46702fe8deb99b883bfc1bda8aa75dc0`.
+Historical teaching-sketch SHA256 recorded when this guide was written (not the current main.cpp hash): `ebd2e18e3933bf99357cea13687a3f7b46702fe8deb99b883bfc1bda8aa75dc0`.
+
+## 18 How the test connects to the current firmware
+
+The register conversation above remains useful: the current code still checks address `0x0E` and identification `0x10`, writes `0x01` to `0x0A`, polls `0x02`, and reads six bytes from `0x03`. `writeRegister`, `readRegisters`, and `signedValue` in `src/main.cpp` are the corresponding helpers. Most verbose raw-reading prints are now commented out.
+
+### Timing changed so the other jobs can run
+
+The teaching sketch waits in a while loop. The current `updateCompass()` divides the work across calls: request one measurement, return to the main loop, check status on later calls, then read the result. It attempts a cycle about every 500ms, checks status no more often than every 5ms, and gives a measurement about 100ms before timing out. The I2C clock remains 10000Hz. Individual I2C calls still take time; this is cooperative scheduling rather than every operation being instantaneous.
+
+The main loop services GPS and buttons between compass and display work. The TFT uses SPI, not the hypothetical shared-I2C display in Section 5. Only changed display fields are drawn, using a 480 x 16 pixel RAM strip; no full-screen RAM image is allocated on the ESP8266.
+
+### Raw measurements become an angle
+
+The current program decodes X and Y and calculates:
+
+```cpp
+float degrees = float(atan2(y, x) * 180.0 / PI);
+if (degrees < 0) degrees += 360.0f;
+```
+
+`atan2` gives the angle of the X/Y vector in radians. Multiplying by 180/PI converts radians to degrees; adding 360 makes negative results wrap into 0 to less than 360. `float` retains a fractional angle. PI is supplied by the Arduino framework. Math functions are provided by the math interfaces included in the framework/source.
+
+This is not a calibration: there is no installed-axis correction, magnetic-declination correction, or tilt compensation. A changing numerical heading does not establish accurate magnetic north on the boat. Z is still received as part of the six-byte transfer, but the current heading calculation does not use it.
+
+### References and display labels
+
+Port and Starboard select separate `TackReference` records. A short Ref tap saves on release, if the selected tack and a recent compass heading are available. Holding Ref for one second switches views without saving. Heading differences wrap across north and are sign-adjusted by tack before classifying them.
+
+The inclusive +/-5 degree band appears as STEADY. A change outside it must persist in the same direction for two seconds before LIFTED or HEADED is declared; SHIFT PENDING appears while waiting. This is persistence filtering, not averaging the raw compass samples. Serial retains the older ON REFERENCE wording for the neutral band.
+
+A successful save also estimates wind using an assumed 40-degree close-hauled angle. See [NGZ view](ngz-view.md); it is a new application feature beyond the old raw-reading sketch. Reference values, view selection, and wind estimate reset after restart.
+
+### Where to follow the current code
+
+| File | What to read |
+| --- | --- |
+| `src/main.cpp` | `checkButton`, `handleButtonPress`, `updateCompass`, `buildDisplayState` |
+| `src/gps.cpp` | Serial-rate detection, valid NMEA sentences, speed/fix freshness |
+| `include/display.h` | The data passed to the screen |
+| `src/display.cpp` | Text-field caching, bold digital digits, NGZ geometry, strip transfers |
+| `docs/user-manual.md` | Meaning of the current screens and button actions |
+
+For screenshots, use [the reproducible illustration tool](manual-maintenance.md). Its source manifest records the current file hashes separately from the historical sketch hash above.

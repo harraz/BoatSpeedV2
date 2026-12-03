@@ -98,3 +98,17 @@ Connector sizes and locations are still provisional. The checks test modeled
 clearances and sampled rigid carrier movement; they do not test real cable motion,
 finger access, waterproofing, on-water loads or actual fit. Confirm the TFT/D1
 headers and your mixed Dupont plugs before committing to a final print.
+
+## Firmware integration review - December 2, 2026
+
+The documented rebuild paths, 120 x 110 x 60 mm case dimensions, script names,
+and provisional component/connector allowances were checked against the current
+source and assets. No geometry was changed during this documentation review.
+
+The model's four controls include a POWER switch. The current D1 mini firmware
+handles only Port, Starboard and Ref; a modeled POWER control does not establish
+an implemented power-latch circuit. The [user manual](../../docs/user-manual.md)
+describes the actual three-button behavior, including Ref hold-to-change-view.
+Consult the [wiring guide](../../docs/gps-connection.md) for the current A0/D6
+allocation before moving the electronics into the modeled carrier. The fit,
+waterproofing and electrical-integration qualifications above still apply.

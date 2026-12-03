@@ -1,0 +1,27 @@
+{
+  "kind": "Software-rendered illustrations; sample data; not photographs or device captures",
+  "renderer": "Current display.cpp with a software drawing adapter and installed TFT_eSPI font data",
+  "limitations": "Adapter primitives approximate native TFT rasterization; physical brightness and reflections are not simulated",
+  "resolution": [
+    480,
+    320
+  ],
+  "images": [
+    "screen-compass-lost.png",
+    "screen-large-lifted.png",
+    "screen-ngz-headed.png",
+    "screen-ngz-no-estimate.png",
+    "screen-pending.png",
+    "screen-save-reference.png",
+    "screen-select-tack.png",
+    "screen-steady.png"
+  ],
+  "source_sha256": {
+    "src/main.cpp": "ab8178eaaea7114518bb0647af05bacca1c6f2d15d3600ab90334249432e255c",
+    "src/display.cpp": "785e4693b6a07a531a776ab468f996431efabcf7c0113c8e3587780abb9f57d5",
+    "src/gps.cpp": "b859bee7aeb96f9abe860eaf2d8e28828c0a7856f9580c6bcfa717c0886760c9",
+    "include/display.h": "9ea90a241bc9c7d1c38ee57d224e356f9cc8a01a440d6758892e7aefc1736001",
+    "include/gps.h": "a50cb270e28b5bbcb86bbd13c56e71c0afe79a21176acabb8f463d6c97907897",
+    "platformio.ini": "18d8de189918cd799f26d5606b91bb0bf8057268e458617396cfae866b057774"
+  }
+}
